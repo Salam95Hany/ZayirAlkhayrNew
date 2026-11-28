@@ -54,3 +54,29 @@
 
 .students-table-wrap { max-width: 100%; overflow-x: auto; }
 .row-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .3rem; }
+
+.student-status-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .45rem;
+    padding: .8rem 1rem;
+}
+
+.student-status-filter strong { margin-inline-end: .35rem; }
+.student-status-filter button {
+    padding: .4rem .9rem;
+    border: 1px solid #d5e1e8;
+    border-radius: .6rem;
+    background: white;
+    color: #334e63;
+    font: inherit;
+}
+
+.student-status-filter button[aria-pressed="true"] {
+    border-color: #126d70;
+    background: #126d70;
+    color: white;
+}
+
+.student-status-filter button:focus-visible { outline: 2px solid #126d70; outline-offset: 2px; }

@@ -1,4 +1,5 @@
-import { Component, Injector } from '@angular/core';
+import { Component, Injector, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { NgxLoadingModule } from "ngx-loading";
 import { CommonModule, DatePipe, NgFor, NgIf } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -33,7 +34,15 @@ import { StudentWithdrawalModalComponent } from '../student-withdrawal-modal/stu
   styleUrl: './student.component.css',
   providers: [DatePipe]
 })
-export class StudentComponent {
+export class StudentComponent implements OnDestroy {
+  readonly studentStatuses = [
+    { itemId: '1', itemKey: 'موجود' },
+    { itemId: '2', itemKey: 'منسحب' },
+    { itemId: '3', itemKey: 'محذوف' }
+  ];
+  selectedStatusIds: string[] = [];
+  private listRequest?: Subscription;
+
   TitleList = ['مركز بشائر القرآن', 'إدارة الطلاب', 'الطلاب'];
   Results: any[] = [];
   FilterList: FilterModel[] = [];
@@ -177,7 +186,8 @@ export class StudentComponent {
 
   GetAllStudentData() {
     this.showLoader = true;
-    this.schoolService.GetAllStudentData(this.PagingFilter).subscribe(data => {
+    this.listRequest?.unsubscribe();
+    this.listRequest = this.schoolService.GetAllStudentData(this.PagingFilter).subscribe(data => {
       this.showLoader = false;
       this.Results = data.results.table;
       this.StudentHeaders = data.results.table1;
@@ -187,7 +197,7 @@ export class StudentComponent {
 
   GetAllStudentFilter() {
     this.schoolService.GetAllStudentFilter(this.PagingFilter).subscribe(data => {
-      this.FilterList = data.results;
+      this.FilterList = data.results.filter(group => group.categoryName !== 'StudentStatus');
     });
   }
 
@@ -196,9 +206,26 @@ export class StudentComponent {
     this.GetAllStudentData();
   }
 
+  ngOnDestroy() {
+    this.listRequest?.unsubscribe();
+  }
+
+  toggleStatus(id?: string) {
+    if (!id) {
+      this.selectedStatusIds = [];
+    } else if (this.selectedStatusIds.includes(id)) {
+      this.selectedStatusIds = this.selectedStatusIds.filter(selected => selected !== id);
+    } else {
+      this.selectedStatusIds = [...this.selectedStatusIds, id];
+    }
+    this.FilterChecked(this.PagingFilter.filterList.filter(filter => filter.categoryName !== 'StudentStatus'));
+  }
+
   FilterChecked(filterList: FilterModel[]) {
-    this.PagingFilter.filterList = filterList;
-    this.SearchReport.filterItems = filterList;
+    const statusFilters = this.studentStatuses.filter(status => this.selectedStatusIds.includes(status.itemId))
+      .map(status => ({ ...status, categoryName: 'StudentStatus', categoryDisplayName: 'حالة الطالب', filterType: 'Checkbox' }));
+    this.PagingFilter.filterList = [...filterList, ...statusFilters];
+    this.SearchReport.filterItems = this.PagingFilter.filterList;
     this.PagingFilter.currentPage = 1;
     this.GetAllStudentData();
   }

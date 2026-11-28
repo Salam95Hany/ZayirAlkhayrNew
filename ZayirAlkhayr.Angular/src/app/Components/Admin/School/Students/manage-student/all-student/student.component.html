@@ -53,6 +53,14 @@
             <app-za-filters [FilterList]="FilterList" (filterChanged)="FilterChecked($event)"></app-za-filters>
         </div>
 
+        <div class="student-status-filter" role="group" aria-label="حالة الطالب">
+            <strong>حالة الطالب</strong>
+            <button type="button" [attr.aria-pressed]="selectedStatusIds.length === 0" (click)="toggleStatus()">الكل</button>
+            <button type="button" *ngFor="let status of studentStatuses"
+                [attr.aria-pressed]="selectedStatusIds.includes(status.itemId)"
+                (click)="toggleStatus(status.itemId)">{{ status.itemKey }}</button>
+        </div>
+
         <div class="students-list-meta">
             <div class="students-list-meta__count"><span class="status-dot"></span><span>تم العثور على <strong>{{ TotalCount
             }}</strong> طالب</span></div>
