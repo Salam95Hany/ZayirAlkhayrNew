@@ -163,7 +163,7 @@ public class StudentWithdrawalService(ZADbContext db, ICurrentUserService user, 
             var paid = snapshot?.Paid ?? Money(payments.Where(p => !p.IsCancelled).Sum(p => (decimal)p.Amount));
             decimal? due = snapshot?.Due;
             if (tuitionId.HasValue && f.Status != StudentFeeStatus.Cancelled)
-                due = tuition ? Money(net * months!.Value / 6m) : net;
+                due = tuition ? Money(net * months!.Value / 6.5m) : net;
             fees.Add(new WithdrawalFeeDto(f.Id, snapshot?.FeeName ?? f.FeeType!.Name, f.Status, tuition,
                 snapshot?.Original ?? Money((decimal)f.TotalAmount), snapshot?.Discount ?? Money((decimal)(f.DiscountAmount ?? 0)),
                 net, paid, due, payments));
