@@ -14,7 +14,7 @@ namespace ZayirAlkhayr.Services.School.Students.Withdrawal;
 public class StudentWithdrawalService(ZADbContext db, ICurrentUserService user, IConfiguration config)
     : IStudentWithdrawalService
 {
-    private static readonly Error InvalidMonths = new("اختر مدة من شهر إلى ستة أشهر بخطوة نصف شهر.");
+    private static readonly Error InvalidMonths = new("اختر مدة من شهر إلى  ستة أشهر ونصف بخطوة نصف شهر.");
     private static readonly Error InvalidEnrollment = new("لا يمكن سحب هذا القيد.");
     private static readonly Error RefreshPreview = new("تغيرت بيانات المعاينة. أعد عرض التسوية قبل التأكيد.");
 
