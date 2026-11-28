@@ -18,7 +18,7 @@ import { StudentWithdrawal, WithdrawalPayment, settlementStatuses } from '../../
 export class StudentWithdrawalModalComponent implements OnInit, OnDestroy {
   @Input() enrollmentId: number;
   @Input() previewMode = false;
-  readonly months = Array.from({ length: 11 }, (_, index) => 1 + index / 2);
+  readonly months = Array.from({ length: 12 }, (_, index) => 1 + index / 2);
   readonly statuses = settlementStatuses;
   readonly methods: Record<number, string> = { 1: 'نقدًا', 2: 'إنستاباي', 3: 'فودافون كاش' };
   readonly feeStatuses: Record<number, string> = { 1: 'غير مدفوع', 2: 'مدفوع جزئيًا', 3: 'مدفوع', 4: 'ملغى' };

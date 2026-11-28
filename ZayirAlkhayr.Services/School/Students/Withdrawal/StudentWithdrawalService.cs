@@ -27,7 +27,7 @@ public class StudentWithdrawalService(ZADbContext db, ICurrentUserService user, 
 
     public async Task<ApiResponseModel<StudentWithdrawalDto>> Preview(int enrollmentId, decimal months, CancellationToken ct)
     {
-        if (months < 1 || months > 6 || months % 0.5m != 0)
+        if (months < 1 || months > 6.5m || months % 0.5m != 0)
             return ApiResponseModel<StudentWithdrawalDto>.Failure(InvalidMonths);
 
         var enrollment = await Enrollments.AsNoTracking().SingleOrDefaultAsync(e => e.Id == enrollmentId
