@@ -1,8 +1,7 @@
-<app-admin-header></app-admin-header>
-<main dir="rtl" class="accounting">
+<div dir="rtl" class="accounting">
   <app-admin-breadcrumb [TitleList]="breadcrumbs"></app-admin-breadcrumb>
   <header class="section-head flex-wrap">
-    <h1>حسابات زائر الخير</h1>
+    <div class="hero-title"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i><h1>حسابات زائر الخير</h1></div>
     <nav class="actions flex-wrap" aria-label="شاشات المؤسسة">
       @if (canOpenIncome) {
         <a class="btn btn-outline-primary" routerLink="/admin/za-institution/account-import-money">فتح شاشة المقبوضات</a>
@@ -32,19 +31,19 @@
   @else if (error) {
     <p class="panel" role="alert">{{ error }} <button class="btn btn-link" (click)="load(page)">إعادة المحاولة</button></p>
   } @else if (result) {
-    <section class="fields" aria-label="ملخص الحركات المطابقة">
-      <div class="panel"><h2>المقبوضات</h2><strong>{{ result.income | number:'1.2-2' }} ج.م</strong></div>
-      <div class="panel"><h2>المصروفات</h2><strong>{{ result.expenses | number:'1.2-2' }} ج.م</strong></div>
-      <div class="panel"><h2>صافي الحركة</h2><strong>{{ result.net | number:'1.2-2' }} ج.م</strong></div>
+    <section class="metrics" aria-label="ملخص الحركات المطابقة">
+      <div class="panel metric income"><h2><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> المقبوضات</h2><strong>{{ result.income | number:'1.2-2' }} ج.م</strong></div>
+      <div class="panel metric expense"><h2><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> المصروفات</h2><strong>{{ result.expenses | number:'1.2-2' }} ج.م</strong></div>
+      <div class="panel metric net"><h2><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> صافي الحركة</h2><strong>{{ result.net | number:'1.2-2' }} ج.م</strong></div>
     </section>
     <section class="panel"><h2>حركات المؤسسة</h2>
       @if (result.rows.length) {
-        <div class="table-responsive"><table class="table align-middle">
+        <div class="table-responsive" tabindex="0" role="region" aria-label="سجل الحركات"><table class="table align-middle">
           <thead><tr><th>التاريخ</th><th>الحركة</th><th>المتبرع / المستفيد</th><th>البند</th><th>طريقة الدفع</th><th>المبلغ (ج.م)</th><th>البيان</th></tr></thead>
           <tbody>@for (row of result.rows; track row.id) {
-            <tr><td>{{ (row.date | date:'yyyy/MM/dd') || '—' }}</td><td>{{ row.kind === 'Income' ? 'قبض' : 'صرف' }}</td>
+            <tr><td>{{ (row.date | date:'yyyy/MM/dd') || '—' }}</td><td><span class="movement" [class.outgoing]="row.kind === 'Expenses'">{{ row.kind === 'Income' ? 'قبض' : 'صرف' }}</span></td>
             <td>{{ row.party || 'غير محدد' }}</td><td>{{ row.category || 'غير محدد' }}</td>
-            <td>{{ ((row.method || 0) | donationMethod) || 'غير محددة' }}</td><td>{{ row.amount | number:'1.2-2' }}</td>
+            <td>{{ ((row.method || 0) | donationMethod) || 'غير محددة' }}</td><td class="amount">{{ row.amount | number:'1.2-2' }}</td>
             <td>{{ row.details || '—' }}</td></tr>
           }</tbody>
         </table></div>
@@ -54,4 +53,4 @@
       }
     </section>
   }
-</main>
+</div>

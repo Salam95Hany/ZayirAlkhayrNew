@@ -52,6 +52,7 @@ export class AdminSideMenuComponent implements OnDestroy {
 
   get moduleTitle(): string {
     switch (this.menuItem?.menuItemId) {
+      case MenuType.Accounting: return 'إدارة الحسابات';
       case MenuType.School: return 'إدارة المدرسة';
       case MenuType.Settings: return 'إعدادات النظام';
       case MenuType.ZAInstitution: return 'إدارة المؤسسة';
@@ -61,6 +62,7 @@ export class AdminSideMenuComponent implements OnDestroy {
 
   get moduleSubtitle(): string {
     switch (this.menuItem?.menuItemId) {
+      case MenuType.Accounting: return 'الحسابات والحركات المالية';
       case MenuType.School: return 'النظام الأكاديمي والمالي';
       case MenuType.Settings: return 'المستخدمون وإعدادات التشغيل';
       case MenuType.ZAInstitution: return 'العمليات والخدمات المؤسسية';
@@ -70,6 +72,7 @@ export class AdminSideMenuComponent implements OnDestroy {
 
   get moduleIcon(): string {
     switch (this.menuItem?.menuItemId) {
+      case MenuType.Accounting: return 'fa-solid fa-calculator';
       case MenuType.School: return 'fa-solid fa-school';
       case MenuType.Settings: return 'fa-solid fa-sliders';
       case MenuType.ZAInstitution: return 'fa-solid fa-building-columns';
@@ -79,6 +82,7 @@ export class AdminSideMenuComponent implements OnDestroy {
 
   get moduleHomeRoute(): string {
     switch (this.menuItem?.menuItemId) {
+      case MenuType.Accounting: return '/admin/accounting';
       case MenuType.School: return '/admin/school/home';
       case MenuType.Settings: return '/admin/settings';
       case MenuType.ZAInstitution: return '/admin/za-institution/home';

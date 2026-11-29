@@ -8,14 +8,13 @@ import { ToastrService } from 'ngx-toastr';
 import { RoleCheckerDirective } from '../../../Directives/role-checker.directive';
 import { DonationMethodPipe } from '../../../Pipes/donation-method.pipe';
 import { ZaPaginationComponent } from '../../../Shared/za-pagination/za-pagination.component';
-import { AdminHeaderComponent } from '../shared/admin-header/admin-header.component';
 import { AdminBreadcrumbComponent } from '../shared/admin-breadcrumb/admin-breadcrumb.component';
 import { AccountingRevenueService, Revenue, RevenueInput } from './accounting-revenue.service';
 
 @Component({
   standalone: true,
   imports: [CommonModule, FormsModule, DonationMethodPipe, RoleCheckerDirective,
-    ZaPaginationComponent, AdminHeaderComponent, AdminBreadcrumbComponent],
+    ZaPaginationComponent, AdminBreadcrumbComponent],
   templateUrl: './revenues.component.html',
   styleUrl: './accounting.component.css'
 })

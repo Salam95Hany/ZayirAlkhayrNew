@@ -1,10 +1,9 @@
-<app-admin-header></app-admin-header>
-<main dir="rtl" class="accounting">
+<div dir="rtl" class="accounting">
   <app-admin-breadcrumb [TitleList]="breadcrumbs"></app-admin-breadcrumb>
   <header class="section-head">
-    <div><h1>{{ title }}</h1><p>{{ expenses ? 'مصروفات الحسابات الأخرى' : 'إيرادات الحسابات الأخرى' }}</p></div>
+    <div class="hero-title"><i class="fa-solid" [class.fa-wallet]="!expenses" [class.fa-money-bill-transfer]="expenses" aria-hidden="true"></i><div><h1>{{ title }}</h1><p>{{ expenses ? 'مصروفات الحسابات الأخرى' : 'إيرادات الحسابات الأخرى' }}</p></div></div>
     <button appRole [pageKey]="pageKey" action="canAdd" class="btn btn-primary"
-      [disabled]="!!draft" (click)="open()">{{ addLabel }}</button>
+      [disabled]="!!draft" (click)="open()"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{ addLabel }}</button>
   </header>
   @if (draft) {
     <form class="panel" #editor="ngForm" (ngSubmit)="editor.valid && save()">
@@ -27,7 +26,7 @@
     </form>
   }
   <section class="panel">
-    <h2>سجل {{ title }}</h2>
+    <h2><i class="fa-solid fa-list" aria-hidden="true"></i> سجل {{ title }}</h2>
     <form class="fields filters" (ngSubmit)="apply()">
       <label>من تاريخ<input type="date" name="from" class="form-control" [(ngModel)]="from"></label>
       <label>إلى تاريخ<input type="date" name="to" class="form-control" [(ngModel)]="to"></label>
@@ -47,11 +46,11 @@
     @else if (loadError) { <p role="alert">{{ loadError }} <button class="btn btn-link" (click)="load(page)">إعادة المحاولة</button></p> }
     @else if (!rows.length) { <p role="status">{{ expenses ? 'لا توجد مصروفات مطابقة.' : 'لا توجد إيرادات مطابقة.' }}</p> }
     @else {
-      <div class="table-responsive"><table class="table align-middle">
+      <div class="table-responsive" tabindex="0" role="region" aria-label="سجل الحركات"><table class="table align-middle">
         <thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ (ج.م)</th><th>طريقة الدفع</th><th>البيان</th><th appRole [pageKey]="pageKey" action="canEdit">تعديل</th></tr></thead>
         <tbody>@for (row of rows; track row.id) {
           <tr><td>{{ row.transactionDate | date:'yyyy/MM/dd' }}</td><td>{{ row.typeName }}</td>
-            <td>{{ row.totalValue | number:'1.2-2' }}</td><td>{{ row.donationMethodId | donationMethod }}</td>
+            <td class="amount">{{ row.totalValue | number:'1.2-2' }}</td><td>{{ row.donationMethodId | donationMethod }}</td>
             <td>{{ row.details || '—' }}</td><td appRole [pageKey]="pageKey" action="canEdit">
               <button class="btn btn-sm btn-outline-primary" [disabled]="!!draft" (click)="open(row)">تعديل</button></td></tr>
         }</tbody>
@@ -59,4 +58,4 @@
       <app-za-pagination [currentPage]="page" [pageSize]="20" [totalCount]="total" (pageChanged)="load($event.page)"></app-za-pagination>
     }
   </section>
-</main>
+</div>

@@ -15,6 +15,18 @@ export class MenueService {
   }
   menus: MenuSidebarItem[] = [
     {
+      menuItemId: MenuType.Accounting,
+      displayName: 'إدارة الحسابات',
+      subMenus: [
+        { displayName: 'الإيرادات', description: 'تسجيل ومراجعة إيرادات الحسابات الأخرى', icon: 'fa-solid fa-wallet',
+          pageKey: 'Accounting_Revenues', route: '/admin/accounting/revenues' },
+        { displayName: 'المصروفات', description: 'تسجيل ومراجعة مصروفات الحسابات الأخرى', icon: 'fa-solid fa-money-bill-transfer',
+          pageKey: 'Accounting_Expenses', route: '/admin/accounting/expenses' },
+        { displayName: 'حسابات زائر الخير', description: 'مقبوضات المؤسسة ومصروفاتها وصافي الحركة', icon: 'fa-solid fa-hand-holding-heart',
+          pageKey: 'Accounting_Institution', route: '/admin/accounting/institution' }
+      ]
+    },
+    {
       menuItemId: MenuType.ZAInstitution,
       displayName: 'مؤسسة زائر الخير',
       menuItem: 'ZAInstitution',
@@ -603,5 +615,6 @@ export class MenueService {
 export enum MenuType {
   ZAInstitution = 1,
   Settings = 2,
-  School = 3
+  School = 3,
+  Accounting = 4
 }

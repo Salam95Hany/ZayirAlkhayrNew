@@ -1,0 +1,28 @@
+<div class="school-dashboard" dir="rtl">
+  <app-admin-breadcrumb [TitleList]="['إدارة الحسابات']"></app-admin-breadcrumb>
+  <header class="school-hero">
+    <div class="school-hero__content">
+      <h1>إدارة الحسابات</h1>
+      <p>إيرادات الحسابات الأخرى ومصروفاتها، ومتابعة حسابات مؤسسة زائر الخير.</p>
+    </div>
+    <div class="school-hero__visual" aria-hidden="true">
+      <span class="hero-ring hero-ring--outer"></span><span class="hero-ring hero-ring--inner"></span>
+      <span class="school-emblem"><i class="fa-solid fa-calculator"></i></span>
+    </div>
+  </header>
+  <section class="workspaces-section" aria-labelledby="accounts-pages">
+    <div class="section-heading"><h2 id="accounts-pages">أقسام إدارة الحسابات</h2></div>
+    <div class="workspace-grid">
+      @for (page of pages; track page.pageKey) {
+        <a class="workspace-card" [class.workspace-card--teal]="page.pageKey === 'Accounting_Revenues'"
+          [class.workspace-card--amber]="page.pageKey === 'Accounting_Expenses'" [routerLink]="page.route">
+          <span class="workspace-card__icon"><i [class]="page.icon" aria-hidden="true"></i></span>
+          <div class="workspace-card__content"><h3>{{ page.displayName }}</h3><p>{{ page.description }}</p></div>
+          <div class="workspace-card__footer"><span>فتح القسم</span><span class="workspace-card__arrow"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span></div>
+        </a>
+      } @empty {
+        <p class="empty-state">لا توجد صفحات حسابات متاحة لهذا المستخدم.</p>
+      }
+    </div>
+  </section>
+</div>

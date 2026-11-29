@@ -8,13 +8,12 @@ import { AuthService } from '../../../Auth/auth.service';
 import { DonationMethodPipe } from '../../../Pipes/donation-method.pipe';
 import { ZaPaginationComponent } from '../../../Shared/za-pagination/za-pagination.component';
 import { AdminBreadcrumbComponent } from '../shared/admin-breadcrumb/admin-breadcrumb.component';
-import { AdminHeaderComponent } from '../shared/admin-header/admin-header.component';
 import { InstitutionAccounts, InstitutionAccountsService } from './institution-accounts.service';
 
 @Component({
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, DonationMethodPipe, ZaPaginationComponent,
-    AdminHeaderComponent, AdminBreadcrumbComponent],
+    AdminBreadcrumbComponent],
   templateUrl: './institution-accounts.component.html',
   styleUrl: './accounting.component.css'
 })
