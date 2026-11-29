@@ -1,0 +1,56 @@
+<app-admin-header></app-admin-header>
+<main dir="rtl" class="accounting">
+  <app-admin-breadcrumb [TitleList]="breadcrumbs"></app-admin-breadcrumb>
+  <header class="section-head">
+    <div><h1>الإيرادات</h1><p>إيرادات الحسابات الأخرى</p></div>
+    <button appRole [pageKey]="pageKey" action="canAdd" class="btn btn-primary"
+      [disabled]="!!draft" (click)="open()">إضافة إيراد</button>
+  </header>
+  @if (draft) {
+    <form class="panel" #editor="ngForm" (ngSubmit)="editor.valid && save()">
+      <h2>{{ editingId ? 'تعديل الإيراد' : 'إضافة إيراد' }}</h2>
+      <fieldset [disabled]="saving" class="fields">
+        <label>تاريخ الإيراد<input class="form-control" type="date" name="date" required [(ngModel)]="draft.transactionDate"></label>
+        <label>نوع الإيراد<select class="form-select" name="type" required [(ngModel)]="draft.expensesTypeId">
+          <option [ngValue]="null">اختر النوع</option>
+          @for (type of types; track type.id) { <option [ngValue]="type.id">{{ type.name }}</option> }
+        </select></label>
+        <label>المبلغ (ج.م)<input class="form-control" type="number" min="0.01" step="0.01" required name="amount" [(ngModel)]="draft.totalValue"></label>
+        <label>طريقة الدفع<select class="form-select" name="method" required [(ngModel)]="draft.donationMethodId">
+          <option [ngValue]="null">اختر طريقة الدفع</option>
+          @for (method of methods; track method) { <option [ngValue]="method">{{ method | donationMethod }}</option> }
+        </select></label>
+        <label class="wide">البيان<textarea class="form-control" rows="2" name="details" maxlength="2000" [(ngModel)]="draft.details"></textarea></label>
+      </fieldset>
+      <div class="actions"><button class="btn btn-primary" [disabled]="editor.invalid || saving">حفظ</button>
+        <button type="button" class="btn btn-outline-secondary" [disabled]="saving" (click)="draft = undefined">إلغاء</button></div>
+    </form>
+  }
+  <section class="panel">
+    <h2>سجل الإيرادات</h2>
+    <form class="fields filters" (ngSubmit)="apply()">
+      <label>من تاريخ<input type="date" name="from" class="form-control" [(ngModel)]="from"></label>
+      <label>إلى تاريخ<input type="date" name="to" class="form-control" [(ngModel)]="to"></label>
+      <label>نوع الإيراد<select name="filterType" class="form-select" [(ngModel)]="typeId">
+        <option [ngValue]="null">كل الأنواع</option>
+        @for (type of types; track type.id) { <option [ngValue]="type.id">{{ type.name }}</option> }
+      </select></label>
+      <button class="btn btn-outline-primary">عرض النتائج</button>
+    </form>
+    @if (busy) { <p role="status">جارٍ تحميل الإيرادات…</p> }
+    @else if (loadError) { <p role="alert">{{ loadError }} <button class="btn btn-link" (click)="load(page)">إعادة المحاولة</button></p> }
+    @else if (!rows.length) { <p role="status">لا توجد إيرادات مطابقة.</p> }
+    @else {
+      <div class="table-responsive"><table class="table align-middle">
+        <thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ (ج.م)</th><th>طريقة الدفع</th><th>البيان</th><th appRole [pageKey]="pageKey" action="canEdit">تعديل</th></tr></thead>
+        <tbody>@for (row of rows; track row.id) {
+          <tr><td>{{ row.transactionDate | date:'yyyy/MM/dd' }}</td><td>{{ row.typeName }}</td>
+            <td>{{ row.totalValue | number:'1.2-2' }}</td><td>{{ row.donationMethodId | donationMethod }}</td>
+            <td>{{ row.details || '—' }}</td><td appRole [pageKey]="pageKey" action="canEdit">
+              <button class="btn btn-sm btn-outline-primary" [disabled]="!!draft" (click)="open(row)">تعديل</button></td></tr>
+        }</tbody>
+      </table></div>
+      <app-za-pagination [currentPage]="page" [pageSize]="20" [totalCount]="total" (pageChanged)="load($event.page)"></app-za-pagination>
+    }
+  </section>
+</main>

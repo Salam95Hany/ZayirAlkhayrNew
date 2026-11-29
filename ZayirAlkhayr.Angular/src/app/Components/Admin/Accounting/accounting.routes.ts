@@ -1,0 +1,13 @@
+import { Routes } from '@angular/router';
+import { authGuard } from '../../../Auth/auth.guard';
+import { AccountingHomeComponent } from './accounting-home.component';
+
+export const AccountingRoutes: Routes = [
+  { path: '', pathMatch: 'full', component: AccountingHomeComponent },
+  {
+    path: 'revenues',
+    canActivate: [authGuard],
+    data: { pageKey: 'Accounting_Revenues' },
+    loadComponent: () => import('./revenues.component').then(m => m.RevenuesComponent)
+  }
+];

@@ -24,6 +24,12 @@ export const AdminRoutes: Routes = [
         loadComponent: () => import('./Settings/user-profile/user-profile.component').then(m => m.UserProfileComponent)
     },
     ...ZAInstitutionRoutes,
+    {
+        path: 'accounting',
+        canActivate: [authGuard],
+        data: { pageKey: 'Accounting' },
+        loadChildren: () => import('./Accounting/accounting.routes').then(m => m.AccountingRoutes)
+    },
     ...SchoolRoutes,
     ...SettingRoutes,
 

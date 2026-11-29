@@ -49,6 +49,15 @@ export class AdminHomeComponent implements OnInit, OnDestroy {
       actionLabel: 'فتح لوحة المدرسة'
     },
     {
+      title: 'إدارة الحسابات',
+      description: 'إدارة الإيرادات والحركات المالية للحسابات الأخرى.',
+      route: '/admin/accounting',
+      pageKey: 'Accounting',
+      icon: 'fa-solid fa-calculator',
+      tone: 'teal',
+      actionLabel: 'دخول إدارة الحسابات'
+    },
+    {
       title: 'إعدادات النظام',
       description: 'إدارة المستخدمين والصلاحيات والنسخ الاحتياطية وإعدادات التشغيل.',
       route: '/admin/settings',

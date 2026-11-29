@@ -60,6 +60,7 @@ export class AdminHeaderComponent implements OnInit {
 
   get currentModuleName(): string {
     const url = this.router.url;
+    if (url.startsWith('/admin/accounting')) return 'إدارة الحسابات';
     if (url.startsWith('/admin/school')) return 'إدارة المدرسة';
     if (url.startsWith('/admin/za-institution')) return 'إدارة المؤسسة';
     if (url.startsWith('/admin/settings')) return 'إعدادات النظام';

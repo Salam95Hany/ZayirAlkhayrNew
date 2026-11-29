@@ -114,6 +114,7 @@ namespace ZayirAlkhayr.DI
             services.AddScoped<ITemplateService, TemplateService>();
             services.AddScoped<IPercentageService, PercentageService>();
             services.AddScoped<IStudentTicketService, StudentTicketService>();
+            services.AddScoped<ZayirAlkhayr.Interfaces.Accounting.IAccountingRevenueService, ZayirAlkhayr.Services.Accounting.AccountingRevenueService>();
             services.AddScoped<ISchoolExpensesService, SchoolExpensesService>();
             services.AddScoped<IExpensesTypeService, ExpensesTypeService>();
             services.AddScoped<IFinancialAnalysisService, FinancialAnalysisService>();

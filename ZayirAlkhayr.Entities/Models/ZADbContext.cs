@@ -62,6 +62,8 @@ public partial class ZADbContext : IdentityDbContext<AdminUser>
 
     #endregion
 
+    public DbSet<ZayirAlkhayr.Entities.Models.Accounting.AccountingTransaction> AccountingTransactions { get; set; }
+
     #region School
     public virtual DbSet<Student> Students { get; set; }
     public virtual DbSet<StudentNationality> StudentNationalities { get; set; }
