@@ -50,7 +50,7 @@ export class AdminHomeComponent implements OnInit, OnDestroy {
     },
     {
       title: 'إدارة الحسابات',
-      description: 'إدارة الإيرادات والحركات المالية للحسابات الأخرى.',
+      description: 'إدارة إيرادات ومصروفات الحسابات الأخرى.',
       route: '/admin/accounting',
       pageKey: 'Accounting',
       icon: 'fa-solid fa-calculator',

@@ -21,19 +21,21 @@ export interface Revenue extends RevenueInput {
 @Injectable({ providedIn: 'root' })
 export class AccountingRevenueService {
   private readonly http = inject(HttpClient);
-  private readonly url = environment.apiUrl + 'AccountingRevenues';
-
-  types() {
-    return this.http.get<{ id: number; name: string }[]>(this.url + '/types');
+  private url(expenses: boolean) {
+    return environment.apiUrl + (expenses ? 'AccountingExpenses' : 'AccountingRevenues');
   }
 
-  list(params: Record<string, string | number>) {
-    return this.http.get<ApiResponseModel<Revenue[]>>(this.url, { params });
+  types(expenses: boolean) {
+    return this.http.get<{ id: number; name: string }[]>(this.url(expenses) + '/types');
   }
 
-  save(id: number | undefined, input: RevenueInput) {
+  list(expenses: boolean, params: Record<string, string | number>) {
+    return this.http.get<ApiResponseModel<Revenue[]>>(this.url(expenses), { params });
+  }
+
+  save(expenses: boolean, id: number | undefined, input: RevenueInput) {
     return id === undefined
-      ? this.http.post<ApiResponseModel<number>>(this.url, input)
-      : this.http.put<ApiResponseModel<number>>(this.url + '/' + id, input);
+      ? this.http.post<ApiResponseModel<number>>(this.url(expenses), input)
+      : this.http.put<ApiResponseModel<number>>(this.url(expenses) + '/' + id, input);
   }
 }

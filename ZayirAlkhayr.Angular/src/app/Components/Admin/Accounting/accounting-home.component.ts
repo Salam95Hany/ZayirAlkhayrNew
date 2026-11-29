@@ -19,7 +19,15 @@ import { AdminBreadcrumbComponent } from '../shared/admin-breadcrumb/admin-bread
           <span><strong>الإيرادات</strong><small>تسجيل ومراجعة إيرادات الحسابات الأخرى</small></span>
           <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
         </a>
-      } @else {
+      }
+      @if (auth.hasPageAccess('Accounting_Expenses')) {
+        <a class="panel entry" routerLink="expenses">
+          <i class="fa-solid fa-money-bill-transfer" aria-hidden="true"></i>
+          <span><strong>المصروفات</strong><small>تسجيل ومراجعة مصروفات الحسابات الأخرى</small></span>
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </a>
+      }
+      @if (!auth.hasPageAccess('Accounting_Revenues') && !auth.hasPageAccess('Accounting_Expenses')) {
         <p class="panel">لا توجد صفحات حسابات متاحة لهذا المستخدم.</p>
       }
     </main>`

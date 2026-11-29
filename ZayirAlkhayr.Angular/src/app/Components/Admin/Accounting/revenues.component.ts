@@ -1,6 +1,7 @@
 import { CommonModule, formatDate } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subscription, finalize } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
@@ -23,8 +24,12 @@ export class RevenuesComponent implements OnInit {
   private readonly toast = inject(ToastrService);
   private readonly destroy = inject(DestroyRef);
   private request?: Subscription;
-  readonly pageKey = 'Accounting_Revenues';
-  readonly breadcrumbs = [{ label: 'إدارة الحسابات', route: '/admin/accounting' }, 'الإيرادات'];
+  readonly pageKey = inject(ActivatedRoute).snapshot.data['pageKey'];
+  readonly expenses = this.pageKey === 'Accounting_Expenses';
+  readonly title = this.expenses ? 'المصروفات' : 'الإيرادات';
+  readonly item = this.expenses ? 'المصروف' : 'الإيراد';
+  readonly addLabel = this.expenses ? 'إضافة مصروف' : 'إضافة إيراد';
+  readonly breadcrumbs = [{ label: 'إدارة الحسابات', route: '/admin/accounting' }, this.title];
   readonly methods = [1, 2, 3];
   types: { id: number; name: string }[] = [];
   rows: Revenue[] = [];
@@ -33,6 +38,7 @@ export class RevenuesComponent implements OnInit {
   from = '';
   to = '';
   typeId: number | null = null;
+  paymentMethodId: number | null = null;
   private applied: Record<string, string | number> = {};
   draft?: RevenueInput;
   editingId?: number;
@@ -41,9 +47,9 @@ export class RevenuesComponent implements OnInit {
   loadError = '';
 
   ngOnInit() {
-    this.api.types().pipe(takeUntilDestroyed(this.destroy)).subscribe({
+    this.api.types(this.expenses).pipe(takeUntilDestroyed(this.destroy)).subscribe({
       next: types => this.types = types,
-      error: () => this.toast.error('تعذر تحميل أنواع الإيرادات.')
+      error: () => this.toast.error(`تعذر تحميل أنواع ${this.title}.`)
     });
     this.load(1);
   }
@@ -56,6 +62,7 @@ export class RevenuesComponent implements OnInit {
     this.applied = {};
     if (this.from) this.applied['from'] = this.from;
     if (this.to) this.applied['to'] = this.to;
+    if (this.expenses && this.paymentMethodId) this.applied['paymentMethodId'] = this.paymentMethodId;
     if (this.typeId) this.applied['typeId'] = this.typeId;
     this.load(1);
   }
@@ -65,14 +72,14 @@ export class RevenuesComponent implements OnInit {
     this.page = page;
     this.busy = true;
     this.loadError = '';
-    this.request = this.api.list({ ...this.applied, page }).pipe(takeUntilDestroyed(this.destroy),
+    this.request = this.api.list(this.expenses, { ...this.applied, page }).pipe(takeUntilDestroyed(this.destroy),
       finalize(() => this.busy = false)).subscribe({
       next: result => {
         if (!result.isSuccess) { this.loadError = result.message; return; }
         this.rows = result.results;
         this.total = result.totalCount;
       },
-      error: () => this.loadError = 'تعذر تحميل الإيرادات.'
+      error: () => this.loadError = `تعذر تحميل ${this.title}.`
     });
   }
 
@@ -90,7 +97,7 @@ export class RevenuesComponent implements OnInit {
   save() {
     if (this.saving || !this.draft) return;
     this.saving = true;
-    this.api.save(this.editingId, this.draft).pipe(takeUntilDestroyed(this.destroy),
+    this.api.save(this.expenses, this.editingId, this.draft).pipe(takeUntilDestroyed(this.destroy),
       finalize(() => this.saving = false)).subscribe({
       next: result => {
         if (!result.isSuccess) { this.toast.error(result.message); return; }
@@ -98,7 +105,7 @@ export class RevenuesComponent implements OnInit {
         this.draft = undefined;
         this.load(this.editingId ? this.page : 1);
       },
-      error: () => this.toast.error('تعذر حفظ الإيراد. تحقق من البيانات والصلاحيات.')
+      error: () => this.toast.error(`تعذر حفظ ${this.item}. تحقق من البيانات والصلاحيات.`)
     });
   }
 }

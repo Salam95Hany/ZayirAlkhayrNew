@@ -9,5 +9,11 @@ export const AccountingRoutes: Routes = [
     canActivate: [authGuard],
     data: { pageKey: 'Accounting_Revenues' },
     loadComponent: () => import('./revenues.component').then(m => m.RevenuesComponent)
+  },
+  {
+    path: 'expenses',
+    canActivate: [authGuard],
+    data: { pageKey: 'Accounting_Expenses' },
+    loadComponent: () => import('./revenues.component').then(m => m.RevenuesComponent)
   }
 ];
