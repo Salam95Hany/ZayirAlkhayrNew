@@ -1,0 +1,57 @@
+<app-admin-header></app-admin-header>
+<main dir="rtl" class="accounting">
+  <app-admin-breadcrumb [TitleList]="breadcrumbs"></app-admin-breadcrumb>
+  <header class="section-head flex-wrap">
+    <h1>حسابات زائر الخير</h1>
+    <nav class="actions flex-wrap" aria-label="شاشات المؤسسة">
+      @if (canOpenIncome) {
+        <a class="btn btn-outline-primary" routerLink="/admin/za-institution/account-import-money">فتح شاشة المقبوضات</a>
+      }
+      @if (canOpenExpenses) {
+        <a class="btn btn-outline-primary" routerLink="/admin/za-institution/account-export-money">فتح شاشة المصروفات</a>
+      }
+    </nav>
+  </header>
+  <form class="panel" (ngSubmit)="apply()">
+    <div class="fields">
+      <label>من تاريخ<input type="date" name="from" class="form-control" [(ngModel)]="from"></label>
+      <label>إلى تاريخ<input type="date" name="to" class="form-control" [(ngModel)]="to"></label>
+      <label>نوع الحركة<select class="form-select" name="kind" [(ngModel)]="kind">
+        <option value="">كل الحركات</option><option value="Income">مقبوضات</option><option value="Expenses">مصروفات</option>
+      </select></label>
+      <label>طريقة الدفع<select class="form-select" name="method" [(ngModel)]="method">
+        <option [ngValue]="null">كل الطرق</option>
+        @for (m of [1, 2, 3]; track m) { <option [ngValue]="m">{{ m | donationMethod }}</option> }
+      </select></label>
+      <label>المتبرع أو المستفيد أو البند<input type="search" class="form-control" name="search" maxlength="150" [(ngModel)]="search"></label>
+      <button type="submit" class="btn btn-primary">عرض النتائج</button>
+    </div>
+    @if (dateError) { <p role="alert" class="text-danger mt-2">{{ dateError }}</p> }
+  </form>
+  @if (busy) { <p role="status">جارٍ تحميل الحسابات…</p> }
+  @else if (error) {
+    <p class="panel" role="alert">{{ error }} <button class="btn btn-link" (click)="load(page)">إعادة المحاولة</button></p>
+  } @else if (result) {
+    <section class="fields" aria-label="ملخص الحركات المطابقة">
+      <div class="panel"><h2>المقبوضات</h2><strong>{{ result.income | number:'1.2-2' }} ج.م</strong></div>
+      <div class="panel"><h2>المصروفات</h2><strong>{{ result.expenses | number:'1.2-2' }} ج.م</strong></div>
+      <div class="panel"><h2>صافي الحركة</h2><strong>{{ result.net | number:'1.2-2' }} ج.م</strong></div>
+    </section>
+    <section class="panel"><h2>حركات المؤسسة</h2>
+      @if (result.rows.length) {
+        <div class="table-responsive"><table class="table align-middle">
+          <thead><tr><th>التاريخ</th><th>الحركة</th><th>المتبرع / المستفيد</th><th>البند</th><th>طريقة الدفع</th><th>المبلغ (ج.م)</th><th>البيان</th></tr></thead>
+          <tbody>@for (row of result.rows; track row.id) {
+            <tr><td>{{ (row.date | date:'yyyy/MM/dd') || '—' }}</td><td>{{ row.kind === 'Income' ? 'قبض' : 'صرف' }}</td>
+            <td>{{ row.party || 'غير محدد' }}</td><td>{{ row.category || 'غير محدد' }}</td>
+            <td>{{ ((row.method || 0) | donationMethod) || 'غير محددة' }}</td><td>{{ row.amount | number:'1.2-2' }}</td>
+            <td>{{ row.details || '—' }}</td></tr>
+          }</tbody>
+        </table></div>
+      } @else { <p role="status">لا توجد حركات مطابقة.</p> }
+      @if (result.totalCount > 20) {
+        <app-za-pagination [currentPage]="page" [pageSize]="20" [totalCount]="result.totalCount" (pageChanged)="load($event.page)"></app-za-pagination>
+      }
+    </section>
+  }
+</main>

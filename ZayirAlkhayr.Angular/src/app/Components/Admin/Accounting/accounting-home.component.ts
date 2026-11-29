@@ -27,7 +27,14 @@ import { AdminBreadcrumbComponent } from '../shared/admin-breadcrumb/admin-bread
           <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
         </a>
       }
-      @if (!auth.hasPageAccess('Accounting_Revenues') && !auth.hasPageAccess('Accounting_Expenses')) {
+      @if (auth.hasPageAccess('Accounting_Institution')) {
+        <a class="panel entry" routerLink="institution">
+          <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>
+          <span><strong>حسابات زائر الخير</strong><small>مقبوضات المؤسسة ومصروفاتها وصافي الحركة</small></span>
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        </a>
+      }
+      @if (!auth.hasPageAccess('Accounting_Institution') && !auth.hasPageAccess('Accounting_Revenues') && !auth.hasPageAccess('Accounting_Expenses')) {
         <p class="panel">لا توجد صفحات حسابات متاحة لهذا المستخدم.</p>
       }
     </main>`

@@ -3,6 +3,12 @@ import { authGuard } from '../../../Auth/auth.guard';
 import { AccountingHomeComponent } from './accounting-home.component';
 
 export const AccountingRoutes: Routes = [
+  {
+    path: 'institution',
+    canActivate: [authGuard],
+    data: { pageKey: 'Accounting_Institution' },
+    loadComponent: () => import('./institution-accounts.component').then(m => m.InstitutionAccountsComponent)
+  },
   { path: '', pathMatch: 'full', component: AccountingHomeComponent },
   {
     path: 'revenues',
