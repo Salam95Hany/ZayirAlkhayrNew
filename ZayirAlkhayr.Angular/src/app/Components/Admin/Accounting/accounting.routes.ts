@@ -9,6 +9,12 @@ export const AccountingRoutes: Routes = [
     data: { pageKey: 'Accounting_Institution' },
     loadComponent: () => import('./institution-accounts.component').then(m => m.InstitutionAccountsComponent)
   },
+  {
+    path: 'school',
+    canActivate: [authGuard],
+    data: { pageKey: 'Accounting_School' },
+    loadComponent: () => import('./school-accounts.component').then(m => m.SchoolAccountsComponent)
+  },
   { path: '', pathMatch: 'full', component: AccountingHomeComponent },
   {
     path: 'revenues',

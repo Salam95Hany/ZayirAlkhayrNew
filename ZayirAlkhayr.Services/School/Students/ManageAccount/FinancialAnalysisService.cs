@@ -16,7 +16,10 @@ public class FinancialAnalysisService(ZADbContext db, ICurrentUserService user) 
     public Task<bool> CanView(CancellationToken ct) =>
         (from p in db.PagePermission
          join r in db.Roles on p.ApplicationId equals r.Id
-         where p.UserId == user.UserId && (r.Name == "School_ManageAccounts_FinancialAnalysis" || r.Name == "SupperAdmin")
+         where p.UserId == user.UserId && (r.Name == "School_ManageAccounts_FinancialAnalysis" || r.Name == "SupperAdmin" ||
+             (r.Name == "Accounting_School" &&
+              db.PagePermission.Any(parent => parent.UserId == p.UserId &&
+                  db.Roles.Any(role => role.Id == parent.ApplicationId && role.Name == "Accounting"))))
          select p.PagePermissionId).AnyAsync(ct);
 
     private async Task<(DateTime From, DateTime Until)?> Period(FinancialPeriodFilter filter, CancellationToken ct)

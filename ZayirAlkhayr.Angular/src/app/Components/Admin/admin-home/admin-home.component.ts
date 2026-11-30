@@ -50,7 +50,7 @@ export class AdminHomeComponent implements OnInit, OnDestroy {
     },
     {
       title: 'إدارة الحسابات',
-      description: 'متابعة حسابات زائر الخير وإيرادات ومصروفات الحسابات الأخرى.',
+      description: 'متابعة حسابات زائر الخير وبشائر القرآن وإيرادات ومصروفات الحسابات الأخرى.',
       route: '/admin/accounting',
       pageKey: 'Accounting',
       icon: 'fa-solid fa-calculator',

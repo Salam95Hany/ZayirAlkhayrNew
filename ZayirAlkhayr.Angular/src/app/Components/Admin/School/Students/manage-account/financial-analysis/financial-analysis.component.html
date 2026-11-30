@@ -1,9 +1,10 @@
 <app-admin-breadcrumb [TitleList]="titles"></app-admin-breadcrumb>
 <main class="analysis admin-page" dir="rtl">
   <header class="analysis-hero">
-    <div class="hero-title"><i class="uil uil-chart-line" aria-hidden="true"></i><div><h1>التحليل المالي</h1><span *ngIf="summary as s">من <bdi>{{ s.from | date:'yyyy/MM/dd' }}</bdi> إلى <bdi>{{ s.to | date:'yyyy/MM/dd' }}</bdi></span></div></div>
+    <div class="hero-title"><i class="uil uil-chart-line" aria-hidden="true"></i><div><h1>{{ heading }}</h1><span *ngIf="summary as s">من <bdi>{{ s.from | date:'yyyy/MM/dd' }}</bdi> إلى <bdi>{{ s.to | date:'yyyy/MM/dd' }}</bdi></span></div></div>
     <span class="unit">الجنيه المصري</span>
   </header>
+  <ng-content></ng-content>
   <form class="panel filters scope" (ngSubmit)="apply()">
     <label>الفترة<select name="period" [(ngModel)]="period"><option value="month">هذا الشهر</option><option value="today">اليوم</option><option value="year">السنة الدراسية</option><option value="custom">فترة مخصصة</option></select></label>
     <label *ngIf="period === 'year'">السنة الدراسية<select name="year" [(ngModel)]="year" required><option *ngFor="let y of years" [value]="y.id">{{ y.name }}</option></select></label>
@@ -73,7 +74,7 @@
       <label class="check" *ngIf="tab !== 'ledger'"><input type="checkbox" name="outstanding" [(ngModel)]="outstanding" (ngModelChange)="status=0;load()">المستحق فقط</label>
       <button type="submit" class="primary"><i class="uil uil-search" aria-hidden="true"></i> بحث</button>
       <button *ngIf="tab === 'fees' && feeType != null" type="button" (click)="feeType=null;load()">عرض كل أنواع الرسوم</button>
-      <button type="button" class="export" *ngIf="tab === 'ledger'" appRole [pageKey]="pageKey" action="canExport" [disabled]="!total || busy || exporting" (click)="exportLedger()"><i class="uil uil-export" aria-hidden="true"></i> {{ exporting ? 'جارٍ التصدير…' : 'تصدير Excel' }}</button>
+      <button type="button" class="export" *ngIf="tab === 'ledger' && pageKey === 'School_ManageAccounts_FinancialAnalysis'" appRole [pageKey]="pageKey" action="canExport" [disabled]="!total || busy || exporting" (click)="exportLedger()"><i class="uil uil-export" aria-hidden="true"></i> {{ exporting ? 'جارٍ التصدير…' : 'تصدير Excel' }}</button>
     </form>
     <p role="status" *ngIf="busy">جارٍ تحميل التفاصيل…</p>
     <p role="alert" *ngIf="error">{{ error }} <button (click)="load(page)">إعادة المحاولة</button></p>
@@ -89,7 +90,7 @@
           <tr *ngFor="let r of movements"><td>{{ r.date | date:'yyyy/MM/dd' }}</td><td>{{ types[r.type] }}</td><td>{{ r.name }} <small>{{ r.studentCode }}</small></td><td>{{ r.reference || r.id }}</td><td>{{ methods[r.method || 0] }}</td><td *ngIf="cancelled">{{ r.amount | number:'1.2-2' }}</td><td class="money-in">{{ r.incoming | number:'1.2-2' }}</td><td class="money-out">{{ r.outgoing | number:'1.2-2' }}</td><td>
             <button *ngIf="r.type === 1 && !r.isCancelled && auth.hasPageAccess('School_ManageFee_PaymentLogs')" appRole pageKey="School_ManageFee_PaymentLogs" action="canExport" (click)="receipt(r)">تحميل الإيصال</button>
             <button *ngIf="(r.type === 2 || r.type === 4) && auth.hasPageAccess('School_ManageStudents_Withdrawals')" (click)="openSettlement(r.enrollmentId)">تفاصيل التسوية</button>
-            <a *ngIf="r.type === 3 && auth.hasPageAccess('School_ManageAccounts_SchoolExpenses')" routerLink="/admin/school/school-expenses">سجل المصروفات</a></td></tr>
+            <a *ngIf="r.type === 3 && auth.hasPageAccess('School') && auth.hasPageAccess('School_ManageAccounts_SchoolExpenses')" routerLink="/admin/school/school-expenses">سجل المصروفات</a></td></tr>
         </tbody></table>
         <table *ngIf="tab === 'fees'"><thead><tr><th>الطالب</th><th>المرحلة / السنة</th><th>الرسم</th><th>الأصل</th><th>الخصم</th><th>الصافي</th><th>المدفوع</th><th>المتبقي</th><th>القسط القادم</th></tr></thead><tbody>
           <tr *ngFor="let f of balances.fees"><td>{{ f.student }} <small>{{ f.code }}</small></td><td>{{ f.stage }} / {{ f.year }}</td><td>{{ f.feeType }}</td><td>{{ f.original | number:'1.2-2' }}</td><td>{{ f.discount | number:'1.2-2' }}</td><td>{{ f.net | number:'1.2-2' }}</td><td>{{ f.paid | number:'1.2-2' }}</td><td>{{ f.remaining | number:'1.2-2' }}</td><td>{{ (f.nextAmount | number:'1.2-2') ?? '—' }} <small>{{ f.nextInstallmentDate | date:'yyyy/MM/dd' }}</small></td></tr>

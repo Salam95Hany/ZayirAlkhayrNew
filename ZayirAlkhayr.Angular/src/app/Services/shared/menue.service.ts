@@ -23,7 +23,9 @@ export class MenueService {
         { displayName: 'المصروفات', description: 'تسجيل ومراجعة مصروفات الحسابات الأخرى', icon: 'fa-solid fa-money-bill-transfer',
           pageKey: 'Accounting_Expenses', route: '/admin/accounting/expenses' },
         { displayName: 'حسابات زائر الخير', description: 'مقبوضات المؤسسة ومصروفاتها وصافي الحركة', icon: 'fa-solid fa-hand-holding-heart',
-          pageKey: 'Accounting_Institution', route: '/admin/accounting/institution' }
+          pageKey: 'Accounting_Institution', route: '/admin/accounting/institution' },
+        { displayName: 'حسابات بشائر القرآن', description: 'رسوم الطلاب ومدفوعاتهم ومصروفات المدرسة وتسويات الانسحاب',
+          icon: 'fa-solid fa-school', pageKey: 'Accounting_School', route: '/admin/accounting/school' }
       ]
     },
     {

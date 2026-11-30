@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, Input, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { firstValueFrom, forkJoin, Subscription } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
-import { AdminBreadcrumbComponent } from '../../../../shared/admin-breadcrumb/admin-breadcrumb.component';
+import { AdminBreadcrumbComponent, AdminBreadcrumbEntry } from '../../../../shared/admin-breadcrumb/admin-breadcrumb.component';
 import { ZaPaginationComponent } from '../../../../../../Shared/za-pagination/za-pagination.component';
 import { RoleCheckerDirective } from '../../../../../../Directives/role-checker.directive';
 import { AnalysisParams, FinancialBalances, FinancialMovement, FinancialSummary } from '../../../../../../Models/school/FinancialAnalysis';
@@ -27,8 +27,9 @@ type Tab = 'ledger' | 'fees' | 'settlements';
 })
 export class FinancialAnalysisComponent implements OnInit, OnDestroy {
   @ViewChild('detailPanel') detailPanel: ElementRef<HTMLElement>;
-  readonly titles = ['مركز بشائر القرآن', 'إدارة الحسابات', 'التحليل المالي'];
-  readonly pageKey = 'School_ManageAccounts_FinancialAnalysis';
+  @Input() heading = 'التحليل المالي';
+  @Input() titles: AdminBreadcrumbEntry[] = ['مركز بشائر القرآن', 'إدارة الحسابات', 'التحليل المالي'];
+  @Input() pageKey = 'School_ManageAccounts_FinancialAnalysis';
   readonly methods = ['غير محددة', 'نقدًا', 'إنستاباي', 'فودافون كاش'];
   readonly types = ['', 'دفعة رسوم', 'تحصيل تسوية', 'مصروف', 'رد مبلغ'];
   readonly groups = ['كل الحركات', 'المقبوضات', 'المصروفات', 'المبالغ المردودة'];
