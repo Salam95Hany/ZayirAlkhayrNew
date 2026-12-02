@@ -10,6 +10,7 @@
       <span class="school-emblem"><i class="fa-solid fa-calculator"></i></span>
     </div>
   </header>
+  @if (canViewLedger) { <app-accounting-dashboard></app-accounting-dashboard> }
   <section class="workspaces-section" aria-labelledby="accounts-pages">
     <div class="section-heading"><h2 id="accounts-pages">أقسام إدارة الحسابات</h2></div>
     <div class="workspace-grid">

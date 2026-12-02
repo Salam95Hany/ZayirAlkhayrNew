@@ -1,0 +1,41 @@
+<section class="accounting" dir="rtl" aria-labelledby="financial-overview">
+  <form class="panel" (ngSubmit)="apply()">
+    <h2 id="financial-overview">ملخص الحركة المالية</h2>
+    <div class="fields">
+      <label>من تاريخ<input class="form-control" type="date" name="from" [(ngModel)]="from"></label>
+      <label>إلى تاريخ<input class="form-control" type="date" name="to" [(ngModel)]="to"></label>
+      <button type="submit" class="btn btn-primary">عرض الفترة</button>
+    </div>
+    @if (invalid) { <p class="text-danger mt-2" role="alert">تاريخ البداية بعد تاريخ النهاية.</p> }
+  </form>
+  @if (busy) { <p role="status">جارٍ تحميل الملخص المالي…</p> }
+  @else if (failed) {
+    <p role="alert">تعذر تحميل الملخص المالي. <button type="button" class="btn btn-link" (click)="load()">إعادة المحاولة</button></p>
+  } @else if (summary) {
+    <div class="metrics">
+      @for (card of cards; track card.field) {
+        <a class="panel metric" [class.income]="card.color === 'income'" [class.expense]="card.color === 'expense'"
+          [class.net]="card.color === 'net'" routerLink="/admin/accounting/ledger" [queryParams]="filters(null, card.kind)">
+          <h2><i class="fa-solid" [class]="card.icon" aria-hidden="true"></i> {{ card.title }}</h2>
+          <strong>{{ summary[card.field] | number:'1.2-2' }} <small>ج.م</small></strong>
+        </a>
+      }
+    </div>
+    <section class="panel"><h2>الحركة حسب المصدر</h2>
+      <div class="table-responsive" role="region" aria-label="المقبوضات والمدفوعات حسب المصدر" tabindex="0">
+        <table class="table align-middle">
+          <thead><tr><th>المصدر</th><th>المقبوضات (ج.م)</th><th>المدفوعات (ج.م)</th><th>الصافي (ج.م)</th></tr></thead>
+          <tbody>@for (row of summary.sources; track row.source) {
+            <tr><th scope="row">{{ names[row.source] }}</th>
+              @for (card of cards; track card.field) {
+                <td><a class="amount" routerLink="/admin/accounting/ledger" [queryParams]="filters(row.source, card.kind)"
+                  [attr.aria-label]="names[row.source] + ' · ' + card.title + ' ' + row[card.field]">
+                  {{ row[card.field] | number:'1.2-2' }}</a></td>
+              }
+            </tr>
+          }</tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>

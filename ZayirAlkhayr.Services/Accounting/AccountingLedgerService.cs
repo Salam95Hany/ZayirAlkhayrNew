@@ -66,7 +66,7 @@ public class AccountingLedgerService(ZADbContext db, ICurrentUserService user) :
     public Task<LedgerEntry?> GetEntry(string origin, int id, CancellationToken ct) =>
         Entries().SingleOrDefaultAsync(e => e.Origin == origin && e.Id == id, ct);
 
-    public async Task<LedgerPage> GetPage(LedgerFilter filter, CancellationToken ct)
+    private IQueryable<LedgerEntry> FilteredEntries(LedgerFilter filter)
     {
         var q = Entries();
         if (filter.Source != null) q = q.Where(e => e.Source == filter.Source);
@@ -84,6 +84,23 @@ public class AccountingLedgerService(ZADbContext db, ICurrentUserService user) :
         var term = filter.Search?.Trim();
         if (!string.IsNullOrEmpty(term))
             q = q.Where(e => e.Party!.Contains(term) || e.Category!.Contains(term) || e.Reference!.Contains(term) || e.Details!.Contains(term));
+        return q;
+    }
+
+    public async Task<LedgerSummary> GetSummary(LedgerFilter filter, CancellationToken ct)
+    {
+        var totals = await FilteredEntries(filter).GroupBy(e => e.Source)
+            .Select(g => new { Source = g.Key, Income = g.Sum(e => e.Incoming ? e.Amount : 0m),
+                Expenses = g.Sum(e => e.Incoming ? 0m : e.Amount) }).ToDictionaryAsync(s => s.Source, ct);
+        var sources = new[] { "institution", "school", "other" }.Select(source =>
+            totals.TryGetValue(source, out var row) ? new SourceBalance(source, row.Income, row.Expenses)
+                : new SourceBalance(source, 0m, 0m)).ToList();
+        return new LedgerSummary(sources);
+    }
+
+    public async Task<LedgerPage> GetPage(LedgerFilter filter, CancellationToken ct)
+    {
+        var q = FilteredEntries(filter);
         var totals = await q.GroupBy(e => e.Incoming).Select(g => new { Incoming = g.Key,
             Amount = g.Sum(e => e.Amount), Count = g.Count() }).ToListAsync(ct);
         var rows = await q.OrderByDescending(e => e.Date).ThenBy(e => e.Origin).ThenByDescending(e => e.Id)

@@ -15,6 +15,12 @@ export interface LedgerEntry {
   incoming: boolean;
   amount: number;
 }
+export interface LedgerSummary {
+  income: number;
+  expenses: number;
+  net: number;
+  sources: { source: LedgerEntry['source']; income: number; expenses: number; net: number }[];
+}
 export interface LedgerPage {
   income: number;
   expenses: number;
@@ -29,6 +35,9 @@ export class AccountingLedgerService {
 
   getPage(params: Record<string, string | number>) {
     return this.http.get<LedgerPage>(this.url, { params });
+  }
+  getSummary(params: Record<string, string>) {
+    return this.http.get<LedgerSummary>(this.url + '/summary', { params });
   }
   getEntry(origin: string, id: string) {
     return this.http.get<LedgerEntry>(this.url + '/' + encodeURIComponent(origin) + '/' + encodeURIComponent(id));

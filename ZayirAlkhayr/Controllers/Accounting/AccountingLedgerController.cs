@@ -14,6 +14,10 @@ public class AccountingLedgerController(IAccountingLedgerService service) : Cont
     public async Task<IActionResult> GetPage([FromQuery] LedgerFilter filter, CancellationToken ct)
         => await service.CanView(ct) ? Ok(await service.GetPage(filter, ct)) : Forbid();
 
+    [HttpGet("summary")]
+    public async Task<IActionResult> GetSummary([FromQuery] LedgerFilter filter, CancellationToken ct)
+        => await service.CanView(ct) ? Ok(await service.GetSummary(filter, ct)) : Forbid();
+
     [HttpGet("{origin}/{id:int:min(1)}")]
     public async Task<IActionResult> GetEntry(string origin, int id, CancellationToken ct)
     {

@@ -27,3 +27,15 @@ public record LedgerPage(int TotalCount, decimal Income, decimal Expenses, List<
 {
     public decimal Net => Income - Expenses;
 }
+
+public record SourceBalance(string Source, decimal Income, decimal Expenses)
+{
+    public decimal Net => Income - Expenses;
+}
+
+public record LedgerSummary(List<SourceBalance> Sources)
+{
+    public decimal Income => Sources.Sum(s => s.Income);
+    public decimal Expenses => Sources.Sum(s => s.Expenses);
+    public decimal Net => Income - Expenses;
+}

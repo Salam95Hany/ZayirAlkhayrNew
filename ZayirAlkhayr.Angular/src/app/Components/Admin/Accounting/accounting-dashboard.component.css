@@ -1,0 +1,4 @@
+.metric { color: inherit; text-decoration: none; }
+.metric:hover, .metric:focus-visible { border-color: var(--accent); }
+.metric small { font-size: .65em; }
+.table a { color: #195976; text-underline-offset: .2em; }

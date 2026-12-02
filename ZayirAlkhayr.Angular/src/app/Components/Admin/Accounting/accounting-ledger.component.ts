@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize, Subscription } from 'rxjs';
 import { DonationMethodPipe } from '../../../Pipes/donation-method.pipe';
 import { ZaPaginationComponent } from '../../../Shared/za-pagination/za-pagination.component';
@@ -35,7 +35,17 @@ export class AccountingLedgerComponent implements OnInit {
   dateError = '';
   result?: LedgerPage;
 
-  ngOnInit() { this.load(1); }
+  private readonly route = inject(ActivatedRoute);
+
+  ngOnInit() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe(params => {
+      this.from = params.get('from') || '';
+      this.to = params.get('to') || '';
+      this.source = params.get('source') || '';
+      this.kind = params.get('kind') || '';
+      this.apply();
+    });
+  }
 
   apply() {
     this.dateError = this.from && this.to && this.from > this.to ? 'تاريخ البداية بعد تاريخ النهاية.' : '';
