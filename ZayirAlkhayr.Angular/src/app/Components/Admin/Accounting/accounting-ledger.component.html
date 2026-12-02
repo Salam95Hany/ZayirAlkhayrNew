@@ -1,0 +1,55 @@
+<div dir="rtl" class="accounting">
+  <app-admin-breadcrumb [TitleList]="breadcrumbs"></app-admin-breadcrumb>
+  <header class="section-head flex-wrap">
+    <div class="hero-title"><i class="fa-solid fa-list" aria-hidden="true"></i><h1>سجل الحركات المالية</h1></div>
+  </header>
+  <form class="panel" (ngSubmit)="apply()">
+    <div class="fields">
+      <label>المصدر<select class="form-select" name="source" [(ngModel)]="source">
+        <option value="">كل المصادر</option>@for (s of sources | keyvalue; track s.key) { <option [value]="s.key">{{ s.value }}</option> }
+      </select></label>
+      <label>من تاريخ<input type="date" name="from" class="form-control" [(ngModel)]="from"></label>
+      <label>إلى تاريخ<input type="date" name="to" class="form-control" [(ngModel)]="to"></label>
+      <label>نوع الحركة<select class="form-select" name="kind" [(ngModel)]="kind">
+        <option value="">كل الحركات</option><option value="Income">مقبوضات</option><option value="Expenses">مصروفات</option>
+      </select></label>
+      <label>طريقة الدفع<select class="form-select" name="method" [(ngModel)]="method">
+        <option [ngValue]="null">كل الطرق</option>
+        @for (m of [1, 2, 3]; track m) { <option [ngValue]="m">{{ m | donationMethod }}</option> }
+      </select></label>
+      <label>الاسم أو البند أو البيان أو المرجع<input type="search" class="form-control" name="search" maxlength="150" [(ngModel)]="search"></label>
+      <button type="submit" class="btn btn-primary">عرض النتائج</button>
+    </div>
+    @if (dateError) { <p role="alert" class="text-danger mt-2">{{ dateError }}</p> }
+  </form>
+  @if (busy) { <p role="status">جارٍ تحميل الحسابات…</p> }
+  @else if (error) {
+    <p class="panel" role="alert">{{ error }} <button class="btn btn-link" (click)="load(page)">إعادة المحاولة</button></p>
+  } @else if (result) {
+    <section class="metrics" aria-label="ملخص الحركات المطابقة">
+      <div class="panel metric income"><h2><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> المقبوضات</h2><strong>{{ result.income | number:'1.2-2' }} ج.م</strong></div>
+      <div class="panel metric expense"><h2><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> المصروفات</h2><strong>{{ result.expenses | number:'1.2-2' }} ج.م</strong></div>
+      <div class="panel metric net"><h2><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> صافي الحركة</h2><strong>{{ result.net | number:'1.2-2' }} ج.م</strong></div>
+    </section>
+    <section class="panel"><h2>الحركات المالية</h2>
+      @if (result.rows.length) {
+        <div class="table-responsive" tabindex="0" role="region" aria-label="سجل الحركات"><table class="table align-middle">
+          <thead><tr><th>التاريخ</th><th>المصدر</th><th>الحركة</th><th>البيان</th><th>طريقة الدفع</th><th>وارد (ج.م)</th><th>صادر (ج.م)</th><th>العملية الأصلية</th></tr></thead>
+          <tbody>@for (row of result.rows; track row.origin + ':' + row.id) {
+            <tr><td>{{ (row.date | date:'yyyy/MM/dd') || '—' }}</td><td>{{ sources[row.source] }}</td>
+              <td><span class="movement" [class.outgoing]="!row.incoming">{{ row.origin === 'payment' ? 'دفعة طالب' :
+                row.origin === 'settlement' ? (row.incoming ? 'تحصيل تسوية' : 'رد تسوية') : row.incoming ? 'قبض' : 'صرف' }}</span></td>
+              <td><strong>{{ row.category || '—' }}</strong> {{ row.party }}<div>{{ row.details }}</div></td>
+              <td>{{ ((row.method || 0) | donationMethod) || 'غير محددة' }}</td>
+              <td>{{ row.incoming ? (row.amount | number:'1.2-2') : '—' }}</td>
+              <td>{{ row.incoming ? '—' : (row.amount | number:'1.2-2') }}</td>
+              <td><a [routerLink]="[row.origin, row.id]">{{ row.reference || ('#' + row.id) }} · عرض</a></td></tr>
+          }</tbody>
+        </table></div>
+      } @else { <p role="status">لا توجد حركات مطابقة.</p> }
+      @if (result.totalCount > 20) {
+        <app-za-pagination [currentPage]="page" [pageSize]="20" [totalCount]="result.totalCount" (pageChanged)="load($event.page)"></app-za-pagination>
+      }
+    </section>
+  }
+</div>

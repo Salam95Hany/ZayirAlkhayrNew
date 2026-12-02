@@ -4,6 +4,18 @@ import { AccountingHomeComponent } from './accounting-home.component';
 
 export const AccountingRoutes: Routes = [
   {
+    path: 'ledger/:origin/:id',
+    canActivate: [authGuard],
+    data: { pageKey: 'Accounting_Ledger' },
+    loadComponent: () => import('./ledger-entry.component').then(m => m.LedgerEntryComponent)
+  },
+  {
+    path: 'ledger',
+    canActivate: [authGuard],
+    data: { pageKey: 'Accounting_Ledger' },
+    loadComponent: () => import('./accounting-ledger.component').then(m => m.AccountingLedgerComponent)
+  },
+  {
     path: 'institution',
     canActivate: [authGuard],
     data: { pageKey: 'Accounting_Institution' },

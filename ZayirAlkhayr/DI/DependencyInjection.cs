@@ -117,6 +117,7 @@ namespace ZayirAlkhayr.DI
             services.AddScoped<ZayirAlkhayr.Interfaces.Accounting.IAccountingRevenueService, ZayirAlkhayr.Services.Accounting.AccountingRevenueService>();
             services.AddScoped<ZayirAlkhayr.Interfaces.Accounting.IAccountingExpenseService, ZayirAlkhayr.Services.Accounting.AccountingExpenseService>();
             services.AddScoped<ZayirAlkhayr.Interfaces.Accounting.IInstitutionAccountsService, ZayirAlkhayr.Services.Accounting.InstitutionAccountsService>();
+            services.AddScoped<ZayirAlkhayr.Interfaces.Accounting.IAccountingLedgerService, ZayirAlkhayr.Services.Accounting.AccountingLedgerService>();
             services.AddScoped<ISchoolExpensesService, SchoolExpensesService>();
             services.AddScoped<IExpensesTypeService, ExpensesTypeService>();
             services.AddScoped<IFinancialAnalysisService, FinancialAnalysisService>();

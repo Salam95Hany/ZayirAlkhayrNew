@@ -25,7 +25,9 @@ export class MenueService {
         { displayName: 'حسابات زائر الخير', description: 'مقبوضات المؤسسة ومصروفاتها وصافي الحركة', icon: 'fa-solid fa-hand-holding-heart',
           pageKey: 'Accounting_Institution', route: '/admin/accounting/institution' },
         { displayName: 'حسابات بشائر القرآن', description: 'رسوم الطلاب ومدفوعاتهم ومصروفات المدرسة وتسويات الانسحاب',
-          icon: 'fa-solid fa-school', pageKey: 'Accounting_School', route: '/admin/accounting/school' }
+          icon: 'fa-solid fa-school', pageKey: 'Accounting_School', route: '/admin/accounting/school' },
+        { displayName: 'سجل الحركات المالية', description: 'مراجعة المقبوضات والمصروفات من الأنظمة الثلاثة',
+          icon: 'fa-solid fa-list', pageKey: 'Accounting_Ledger', route: '/admin/accounting/ledger' }
       ]
     },
     {
