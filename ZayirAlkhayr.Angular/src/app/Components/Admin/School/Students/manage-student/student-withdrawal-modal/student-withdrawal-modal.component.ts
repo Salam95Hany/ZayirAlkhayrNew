@@ -99,7 +99,7 @@ export class StudentWithdrawalModalComponent implements OnInit, OnDestroy {
   settle() {
     if (this.previewMode || this.data?.student.status !== 1 || !this.method || this.saving || this.loading) return;
     this.saving = true;
-    this.service.PayWithdrawalSettlement(this.enrollmentId, this.method).subscribe({
+    this.service.PayWithdrawalSettlement(this.enrollmentId, this.method, this.data?.withdrawalId).subscribe({
       next: result => {
         this.saving = false;
         this.changed = true;

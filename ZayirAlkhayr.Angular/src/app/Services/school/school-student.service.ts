@@ -7,7 +7,7 @@ import { StudentLookups } from '../../Models/school/student/StudentLookups';
 import { UpdateStudentLookups } from '../../Models/school/student/UpdateStudentLookups';
 import { AddStudentModel } from '../../Models/school/student/AddStudentModel';
 
-import { StudentWithdrawal, WithdrawnStudent } from '../../Models/school/student/StudentWithdrawal';
+import { StudentReturnPreview, StudentWithdrawal, WithdrawnStudent } from '../../Models/school/student/StudentWithdrawal';
 
 @Injectable({
   providedIn: 'root'
@@ -50,6 +50,17 @@ export class SchoolStudentService {
     return this.http.get<ApiResponseModel<any>>(this.apiURL + 'Student/DeleteStudent?ParentId=' + ParentId + '&StudentId=' + StudentId);
   }
 
+  previewReturn(enrollmentId: number, stageId?: number) {
+    const params: Record<string, number> = { enrollmentId };
+    if (stageId != null) params['stageId'] = stageId;
+    return this.http.get<ApiResponseModel<StudentReturnPreview>>(this.apiURL + 'StudentWithdrawal/PreviewReturn', { params });
+  }
+
+  confirmReturn(preview: StudentReturnPreview, reason: string) {
+    const { enrollmentId, stageId, token } = preview;
+    return this.http.post<ApiResponseModel<string>>(this.apiURL + 'StudentWithdrawal/ConfirmReturn', { enrollmentId, stageId, token, reason });
+  }
+
   PreviewWithdrawal(enrollmentId: number, months: number) {
     return this.http.get<ApiResponseModel<StudentWithdrawal>>(this.apiURL + 'StudentWithdrawal/Preview', { params: { enrollmentId, months } });
   }
@@ -70,8 +81,8 @@ export class SchoolStudentService {
     return this.http.get<ApiResponseModel<StudentWithdrawal>>(this.apiURL + 'StudentWithdrawal/GetDetails', { params: { enrollmentId } });
   }
 
-  PayWithdrawalSettlement(enrollmentId: number, method: number) {
-    return this.http.post<ApiResponseModel<string>>(this.apiURL + 'StudentWithdrawal/PaySettlement', { enrollmentId, method });
+  PayWithdrawalSettlement(enrollmentId: number, method: number, withdrawalId?: number) {
+    return this.http.post<ApiResponseModel<string>>(this.apiURL + 'StudentWithdrawal/PaySettlement', { enrollmentId, method, withdrawalId });
   }
 
   // ============================= StudentFee ==============================

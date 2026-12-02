@@ -8,12 +8,15 @@ namespace ZayirAlkhayr.Entities.Models.School;
 public enum SettlementStatus { Pending = 1, Paid = 2, NoBalance = 3 }
 
 [Table("StudentWithdrawals", Schema = "school")]
-[Index(nameof(StudentEnrollmentId), IsUnique = true)]
 public class StudentWithdrawal : AuditableEntity
 {
     public int Id { get; set; }
     public int StudentEnrollmentId { get; set; }
     public StudentEnrollment StudentEnrollment { get; set; } = null!;
+    public DateTime? ReturnedAt { get; set; }
+    public string? ReturnedBy { get; set; }
+    public string? ReturnReason { get; set; }
+    public int? ReturnEnrollmentId { get; set; }
     public DateTime WithdrawalDate { get; set; }
     [Precision(2, 1)] public decimal Months { get; set; }
     // Positive when the school owes the student, negative when the student owes the school.

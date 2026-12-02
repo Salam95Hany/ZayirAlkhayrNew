@@ -26,7 +26,7 @@
     <div *ngIf="!loading && !error" class="students-table-wrap" role="region" aria-label="جدول الطلاب المنسحبين" tabindex="0">
       <table class="students-table">
         <thead><tr><th>الطالب</th><th>المرحلة</th><th>السنة الدراسية</th><th>تاريخ الانسحاب</th>
-          <th>جهة السداد</th><th>مبلغ التسوية (ج.م)</th><th>حالة التسوية</th><th>التفاصيل</th></tr></thead>
+          <th>جهة السداد</th><th>مبلغ التسوية (ج.م)</th><th>حالة التسوية</th><th>الإجراءات</th></tr></thead>
         <tbody>
           <tr *ngFor="let s of rows">
             <td><div class="student-identity"><span class="student-avatar" aria-hidden="true">{{ s.name?.charAt(0) }}</span>
@@ -35,7 +35,11 @@
             <td>{{ s.settlementPayer === 'School' ? 'المدرسة' : s.settlementPayer === 'Student' ? 'الطالب' : '—' }}</td>
             <td class="money">{{ (s.settlementAmount | number:'1.2-2') ?? '—' }}</td>
             <td><span class="student-status" [class.pending]="s.status === 1" [class.paid]="s.status === 2">{{ statuses[s.status] || 'لا توجد تسوية مسجلة' }}</span></td>
-            <td><button class="row-action details-button" type="button" (click)="openDetails(s)"><i class="fa-regular fa-eye" aria-hidden="true"></i> عرض التفاصيل</button></td>
+            <td><button class="row-action details-button" type="button" (click)="openDetails(s)"><i class="fa-regular fa-eye" aria-hidden="true"></i> عرض التفاصيل</button>
+              <button appRole pageKey="School_ManageStudents_Withdrawals" action="canEdit" class="row-action" type="button"
+                [disabled]="s.hasReturned || !s.withdrawalDate" (click)="openReturn(s)">
+                {{ s.hasReturned ? 'أُعيد قيده' : !s.withdrawalDate ? 'يتطلب مراجعة الانسحاب' : 'إرجاع إلى المدرسة' }}
+              </button></td>
           </tr>
           <tr *ngIf="!rows.length"><td class="feedback" colspan="8">لا توجد سجلات مطابقة.</td></tr>
         </tbody>

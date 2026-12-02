@@ -9,10 +9,13 @@ import { SchoolStudentService } from '../../../../../../Services/school/school-s
 import { WithdrawnStudent, settlementStatuses } from '../../../../../../Models/school/student/StudentWithdrawal';
 import { StudentWithdrawalModalComponent } from '../student-withdrawal-modal/student-withdrawal-modal.component';
 
+import { StudentReturnModalComponent } from './student-return-modal.component';
+import { RoleCheckerDirective } from '../../../../../../Directives/role-checker.directive';
+
 @Component({
   selector: 'app-withdrawals',
   standalone: true,
-  imports: [CommonModule, FormsModule, AdminBreadcrumbComponent, ZaPaginationComponent],
+  imports: [CommonModule, FormsModule, RoleCheckerDirective, AdminBreadcrumbComponent, ZaPaginationComponent],
   templateUrl: './withdrawals.component.html',
   styleUrl: './withdrawals.component.css'
 })
@@ -56,6 +59,16 @@ export class WithdrawalsComponent implements OnInit, OnDestroy {
         this.loading = false;
         this.error = 'تعذر تحميل قائمة الطلاب المنسحبين.';
       }
+    });
+  }
+
+  openReturn(student: WithdrawnStudent) {
+    const ref = this.modal.open(StudentReturnModalComponent, {
+      size: 'lg', centered: true, scrollable: true, backdrop: 'static', keyboard: false, ariaLabelledBy: 'return-title'
+    });
+    ref.componentInstance.student = student;
+    ref.closed.subscribe(saved => {
+      if (saved) this.load(this.rows.length === 1 && this.page > 1 ? this.page - 1 : this.page);
     });
   }
 

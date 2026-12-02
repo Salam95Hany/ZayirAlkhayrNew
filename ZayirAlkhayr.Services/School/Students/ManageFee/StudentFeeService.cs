@@ -111,7 +111,7 @@ namespace ZayirAlkhayr.Services.School.Students.ManageFee
                 return ApiResponseModel<string>.Failure(new Error("تتم معالجة القيد المنسحب من شاشة الطلاب المنسحبين."));
 
             bool hasPayments = await _unitOfWork.Repository<StudentPayment>().AnyAsync(x => x.StudentFeeId == studentFee.Id && x.IsCancelled != true);
-            if (hasPayments)
+            if (hasPayments || studentFee.AbsenceDiscount != 0 || studentFee.SettlementAdjustment != 0 || studentFee.PaidAmount != 0)
                 return ApiResponseModel<string>.Failure(GenericErrors.EditStudentPaymentExist);
 
             bool feeExists = await studentFeeRepository.AnyAsync(x => x.StudentEnrollmentId == model.StudentEnrollmentId && x.FeeTypeId == model.FeeTypeId && x.Id != model.Id);
@@ -165,7 +165,7 @@ namespace ZayirAlkhayr.Services.School.Students.ManageFee
             if (enrollmentStatus == StudentStatus.Withdrawn)
                 return ApiResponseModel<string>.Failure(new Error("تتم معالجة القيد المنسحب من شاشة الطلاب المنسحبين."));
 
-            if (studentFee.PaidAmount > 0)
+            if (studentFee.PaidAmount > 0 || studentFee.AbsenceDiscount != 0 || studentFee.SettlementAdjustment != 0)
                 return ApiResponseModel<string>.Failure(GenericErrors.CancelStudentPaymentExist);
 
             studentFee.Status = StudentFeeStatus.Cancelled;

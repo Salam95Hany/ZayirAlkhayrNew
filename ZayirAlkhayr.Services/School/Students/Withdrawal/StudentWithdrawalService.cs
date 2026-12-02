@@ -11,9 +11,19 @@ using ZayirAlkhayr.Services.Common;
 
 namespace ZayirAlkhayr.Services.School.Students.Withdrawal;
 
-public class StudentWithdrawalService(ZADbContext db, ICurrentUserService user, IConfiguration config)
-    : IStudentWithdrawalService
+public partial class StudentWithdrawalService : IStudentWithdrawalService
 {
+    private readonly ZADbContext db;
+    private readonly ICurrentUserService user;
+    private readonly IConfiguration config;
+
+    public StudentWithdrawalService(ZADbContext db, ICurrentUserService user, IConfiguration config)
+    {
+        this.db = db;
+        this.user = user;
+        this.config = config;
+    }
+
     private static readonly Error InvalidMonths = new("اختر مدة من شهر إلى  ستة أشهر ونصف بخطوة نصف شهر.");
     private static readonly Error InvalidEnrollment = new("لا يمكن سحب هذا القيد.");
     private static readonly Error RefreshPreview = new("تغيرت بيانات المعاينة. أعد عرض التسوية قبل التأكيد.");
@@ -77,6 +87,7 @@ public class StudentWithdrawalService(ZADbContext db, ICurrentUserService user, 
             enrollment.StudentStatusId = StudentStatus.Withdrawn;
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
+            details.WithdrawalId = record.Id;
             details.Student = details.Student with { Status = record.Status };
             return ApiResponseModel<StudentWithdrawalDto>.Success(GenericErrors.AddSuccess, details);
         }
@@ -97,9 +108,9 @@ public class StudentWithdrawalService(ZADbContext db, ICurrentUserService user, 
             return ApiResponseModel<List<WithdrawnStudentRow>>.Failure(new Error("بيانات الصفحة غير صالحة."));
 
         var query = from e in db.StudentEnrollments.AsNoTracking()
-                    join w in db.StudentWithdrawals on e.Id equals w.StudentEnrollmentId into records
+                    join w in db.StudentWithdrawals.Where(w => w.ReturnedAt == null || w.ReturnEnrollmentId != w.StudentEnrollmentId) on e.Id equals w.StudentEnrollmentId into records
                     from w in records.DefaultIfEmpty()
-                    where e.StudentStatusId == StudentStatus.Withdrawn
+                    where e.StudentStatusId == StudentStatus.Withdrawn && (w == null || w.ReturnedAt == null || w.Status == SettlementStatus.Pending)
                     select new { Enrollment = e, Withdrawal = w };
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -113,7 +124,7 @@ public class StudentWithdrawalService(ZADbContext db, ICurrentUserService user, 
             .Select(x => new WithdrawnStudentRow(x.Enrollment.Id, x.Enrollment.StudentId,
                 x.Enrollment.Student.StudentName, x.Enrollment.Student.Code, x.Enrollment.AcademicStage.Name,
                 x.Enrollment.AcademicYear.Name, (DateTime?)x.Withdrawal.WithdrawalDate,
-                (decimal?)x.Withdrawal.Balance, (SettlementStatus?)x.Withdrawal.Status)).ToListAsync(ct);
+                (decimal?)x.Withdrawal.Balance, (SettlementStatus?)x.Withdrawal.Status) { HasReturned = x.Withdrawal.ReturnedAt != null }).ToListAsync(ct);
         return ApiResponseModel<List<WithdrawnStudentRow>>.Success(GenericErrors.GetSuccess, rows, count);
     }
 
@@ -124,7 +135,7 @@ public class StudentWithdrawalService(ZADbContext db, ICurrentUserService user, 
         if (enrollment == null)
             return ApiResponseModel<StudentWithdrawalDto>.Failure(GenericErrors.NotFound);
         var withdrawal = await db.StudentWithdrawals.AsNoTracking().Include(w => w.Fees)
-            .SingleOrDefaultAsync(w => w.StudentEnrollmentId == enrollmentId, ct);
+            .SingleOrDefaultAsync(w => w.StudentEnrollmentId == enrollmentId && (w.ReturnedAt == null || w.ReturnEnrollmentId != enrollmentId), ct);
         return ApiResponseModel<StudentWithdrawalDto>.Success(GenericErrors.GetSuccess,
             Details(enrollment, withdrawal, withdrawal?.Months, null));
     }
@@ -135,7 +146,8 @@ public class StudentWithdrawalService(ZADbContext db, ICurrentUserService user, 
             return ApiResponseModel<string>.Failure(new Error("طريقة الدفع غير صالحة."));
         var now = DateTime.UtcNow.EgyptNow();
         var count = await db.StudentWithdrawals.Where(w => w.StudentEnrollmentId == request.EnrollmentId
-                && w.Status == SettlementStatus.Pending && w.Balance != 0)
+                && (request.WithdrawalId.HasValue ? w.Id == request.WithdrawalId : !db.StudentWithdrawals.Any(old => old.StudentEnrollmentId == w.StudentEnrollmentId && old.Id < w.Id))
+                && (w.ReturnedAt == null || w.ReturnEnrollmentId != w.StudentEnrollmentId) && w.Status == SettlementStatus.Pending && w.Balance != 0)
             .ExecuteUpdateAsync(s => s.SetProperty(w => w.Status, SettlementStatus.Paid)
                 .SetProperty(w => w.SettlementMethod, (PaymentMethod?)request.Method)
                 .SetProperty(w => w.UpdateDate, (DateTime?)now)
@@ -160,10 +172,10 @@ public class StudentWithdrawalService(ZADbContext db, ICurrentUserService user, 
                     PaymentMethod = p.PaymentMethod, IsCancelled = p.IsCancelled, Note = p.Note,
                     NextAmount = p.NextAmount, NextInstallmentDate = p.NextInstallmentDate
                 }).ToList();
-            var paid = snapshot?.Paid ?? Money(payments.Where(p => !p.IsCancelled).Sum(p => (decimal)p.Amount));
+            var paid = snapshot?.Paid ?? Money(payments.Where(p => !p.IsCancelled).Sum(p => (decimal)p.Amount) + f.SettlementAdjustment);
             decimal? due = snapshot?.Due;
             if (tuitionId.HasValue && f.Status != StudentFeeStatus.Cancelled)
-                due = tuition ? Money(net * months!.Value / 6.5m) : net;
+                due = tuition ? Math.Min(net, Money((net + f.AbsenceDiscount) * months!.Value / 6.5m)) : net;
             fees.Add(new WithdrawalFeeDto(f.Id, snapshot?.FeeName ?? f.FeeType!.Name, f.Status, tuition,
                 snapshot?.Original ?? Money((decimal)f.TotalAmount), snapshot?.Discount ?? Money((decimal)(f.DiscountAmount ?? 0)),
                 net, paid, due, payments));
@@ -175,7 +187,7 @@ public class StudentWithdrawalService(ZADbContext db, ICurrentUserService user, 
             Student = new(e.Id, e.StudentId, e.Student.StudentName, e.Student.Code, e.AcademicStage.Name,
                 e.AcademicYear.Name, w?.WithdrawalDate ?? (tuitionId.HasValue ? DateTime.UtcNow.EgyptNow().Date : null),
                 w?.Balance ?? paidTotal - dueTotal, w?.Status),
-            WithdrawalReason = e.StudentStatusReason, EnrollmentDate = e.EnrollmentDate, Fees = fees, Months = months, TotalPaid = paidTotal, TotalDue = dueTotal,
+            WithdrawalId = w?.Id, WithdrawalReason = e.StudentStatusReason, EnrollmentDate = e.EnrollmentDate, Fees = fees, Months = months, TotalPaid = paidTotal, TotalDue = dueTotal,
             Method = w?.SettlementMethod, PaidOn = w?.UpdateDate, PaidByUserId = w?.UpdateUser
         };
     }

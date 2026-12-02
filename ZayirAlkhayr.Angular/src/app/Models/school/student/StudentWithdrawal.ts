@@ -8,6 +8,7 @@ export interface WithdrawnStudent {
   withdrawalDate: string | null;
   balance: number | null;
   status: number | null;
+  hasReturned: boolean;
   settlementAmount: number | null;
   amountOutstanding: number | null;
   settlementPayer: 'School' | 'Student' | null;
@@ -35,6 +36,7 @@ export interface WithdrawalFee {
 }
 
 export interface StudentWithdrawal {
+  withdrawalId?: number;
   student: WithdrawnStudent;
   enrollmentDate: string;
   withdrawalReason: string | null;
@@ -49,3 +51,18 @@ export interface StudentWithdrawal {
 export const settlementStatuses: Record<number, string> = {
   1: 'قيد التنفيذ', 2: 'تم السداد', 3: 'لا يوجد مبلغ مستحق'
 };
+
+export interface StudentReturnPreview {
+  enrollmentId: number;
+  date: string;
+  year: string;
+  stageId: number;
+  newYear: boolean;
+  days: number;
+  status: number;
+  settlementBalance: number;
+  remaining: number;
+  token: string;
+  stages: { id: number; name: string }[];
+  fees: { name: string; discount: number; net: number; paid: number }[];
+}

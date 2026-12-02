@@ -20,6 +20,8 @@ namespace ZayirAlkhayr.Entities.Models.School
         public string? DiscountReason { get; set; }
         public double TotalAmount { get; set; }
         public double? DiscountAmount { get; set; }
+        public decimal SettlementAdjustment { get; set; }
+        public decimal AbsenceDiscount { get; set; }
         public double NetAmount { get; set; }
         public double PaidAmount { get; set; }
         public double RemainingAmount { get; set; }

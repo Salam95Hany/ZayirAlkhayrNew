@@ -181,6 +181,7 @@ public class FinancialAnalysisService(ZADbContext db, ICurrentUserService user) 
         {
             var settlements = from w in db.StudentWithdrawals
                               join e in enrollments on w.StudentEnrollmentId equals e.Id
+                              where w.ReturnedAt == null || w.ReturnEnrollmentId != w.StudentEnrollmentId || w.Status == SettlementStatus.Paid
                               select new { Withdrawal = w, Enrollment = e };
             if (filter.Status.HasValue) settlements = settlements.Where(x => x.Withdrawal.Status == filter.Status);
             if (filter.OutstandingOnly) settlements = settlements.Where(x => x.Withdrawal.Status == SettlementStatus.Pending);

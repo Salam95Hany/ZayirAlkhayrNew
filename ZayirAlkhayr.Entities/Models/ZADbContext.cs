@@ -94,6 +94,7 @@ public partial class ZADbContext : IdentityDbContext<AdminUser>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.Entity<StudentWithdrawal>().HasIndex(w => w.StudentEnrollmentId).IsUnique().HasFilter("[ReturnedAt] IS NULL");
 
         builder.Entity<StudentTemplateDetailsDto>()
             .HasNoKey()

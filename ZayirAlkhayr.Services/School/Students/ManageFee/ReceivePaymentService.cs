@@ -94,6 +94,9 @@ namespace ZayirAlkhayr.Services.School.Students.ManageFee
             if (enrollmentStatus == StudentStatus.Withdrawn)
                 return ApiResponseModel<string>.Failure(new Error("تتم معالجة القيد المنسحب من شاشة الطلاب المنسحبين."));
 
+            if ((fee.AbsenceDiscount != 0 || fee.SettlementAdjustment != 0) &&
+                (model.Amount <= 0 || model.Amount > fee.RemainingAmount))
+                return ApiResponseModel<string>.Failure(new Error("تحقق من المبلغ المتبقي بعد الرجوع."));
             var ReceiptNumberTable = await _sQLHelper.ExecuteDataTableAsync("school.SP_GetReceiptNumberSequences", Array.Empty<SqlParameter>());
             var ReceiptNumber = ReceiptNumberTable.AsEnumerable().FirstOrDefault().Field<string>("ReceiptNumber");
 
@@ -158,6 +161,8 @@ namespace ZayirAlkhayr.Services.School.Students.ManageFee
 
             try
             {
+                if (payment.IsCancelled || Math.Round(fee.PaidAmount - payment.Amount, 2) < 0)
+                    return ApiResponseModel<string>.Failure(new Error("لا يمكن إلغاء دفعة ملغاة أو مبلغ سبق رده للطالب."));
                 payment.IsCancelled = true;
                 payment.CancelledBy = CancelledBy;
                 payment.CancelledDate = DateTime.UtcNow.EgyptNow();
@@ -173,7 +178,7 @@ namespace ZayirAlkhayr.Services.School.Students.ManageFee
                 {
                     fee.Status = StudentFeeStatus.Pending;
                 }
-                else if (fee.RemainingAmount == 0)
+                else if (fee.RemainingAmount <= 0)
                 {
                     fee.Status = StudentFeeStatus.Paid;
                 }

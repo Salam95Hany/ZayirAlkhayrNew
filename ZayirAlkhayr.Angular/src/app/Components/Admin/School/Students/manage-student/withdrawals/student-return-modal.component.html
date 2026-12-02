@@ -1,0 +1,34 @@
+<div class="modal-header"><h2 id="return-title" class="modal-title fs-5">إرجاع {{ student.name }} إلى المدرسة</h2></div>
+<div class="modal-body">
+  <label *ngIf="stages.length" class="form-label d-block">مرحلة القيد الجديد
+    <select class="form-select" [(ngModel)]="stageId" (ngModelChange)="load()" [disabled]="saving">
+      <option *ngFor="let stage of stages" [ngValue]="stage.id">{{ stage.name }}</option>
+    </select>
+  </label>
+  <p *ngIf="loading" role="status">جارٍ احتساب الرصيد…</p>
+  <div *ngIf="error" class="alert alert-warning" role="alert">{{ error }}
+    <button type="button" class="btn btn-link" (click)="load()">تحديث المعاينة</button>
+  </div>
+  <ng-container *ngIf="preview as p">
+    <p>{{ p.newYear ? 'قيد جديد' : 'إعادة تفعيل القيد' }} · {{ p.year }} · {{ p.date | date:'yyyy/MM/dd' }}</p>
+    <p *ngIf="!p.newYear">مدة الغياب <strong>{{ p.days }} يومًا</strong>. يُحسب خصم الدراسة على أساس 195 يومًا بعد الخصم الأصلي.</p>
+    <p>تسوية الانسحاب · {{ statuses[p.status] }}
+      <span *ngIf="p.settlementBalance">{{ p.settlementBalance > 0 ? 'للطالب' : 'على الطالب' }}
+        {{ (p.settlementBalance > 0 ? p.settlementBalance : -p.settlementBalance) | number:'1.2-2' }} ج.م</span>
+    </p>
+    <p *ngIf="p.newYear">تظل تسوية السنة السابقة مرتبطة بقيدها.</p>
+    <p *ngIf="!p.newYear && p.status === 1">ستُغلق المطالبة المعلّقة عند تأكيد الرجوع.</p>
+    <div class="table-responsive"><table class="table align-middle">
+      <thead><tr><th>الرسم</th><th>خصم الغياب</th><th>الصافي</th><th>المدفوع بعد التسوية</th></tr></thead>
+      <tbody><tr *ngFor="let fee of p.fees"><td>{{ fee.name }}</td><td>{{ fee.discount | number:'1.2-2' }}</td>
+        <td>{{ fee.net | number:'1.2-2' }}</td><td>{{ fee.paid | number:'1.2-2' }}</td></tr></tbody>
+    </table></div>
+    <p><strong>{{ p.remaining < 0 ? 'رصيد لصالح الطالب' : 'المتبقي على الطالب' }} ·
+      {{ (p.remaining < 0 ? -p.remaining : p.remaining) | number:'1.2-2' }} ج.م</strong></p>
+    <label class="form-label d-block">سبب الرجوع
+      <textarea class="form-control" rows="2" maxlength="500" required [(ngModel)]="reason" [disabled]="saving"></textarea>
+    </label>
+  </ng-container>
+</div>
+<div class="modal-footer"><button type="button" class="btn btn-secondary" [disabled]="saving" (click)="modal.close(false)">إغلاق</button>
+  <button class="btn btn-primary" type="button" [disabled]="!preview || saving || !reason.trim()" (click)="confirm()">تأكيد الرجوع</button></div>

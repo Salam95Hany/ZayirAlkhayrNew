@@ -9,7 +9,7 @@ BEGIN
         Id int IDENTITY PRIMARY KEY,
         StudentEnrollmentId int NOT NULL UNIQUE REFERENCES school.StudentEnrollments(Id),
         WithdrawalDate datetime2 NOT NULL,
-        Months decimal(2,1) NOT NULL CHECK (Months BETWEEN 1 AND 6 AND Months * 2 = FLOOR(Months * 2)),
+        Months decimal(2,1) NOT NULL CHECK (Months BETWEEN 1 AND 6.5 AND Months * 2 = FLOOR(Months * 2)),
         Balance decimal(18,2) NOT NULL,
         Status int NOT NULL,
         SettlementMethod int NULL,

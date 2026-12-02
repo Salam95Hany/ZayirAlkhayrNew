@@ -11,6 +11,14 @@ namespace ZayirAlkhayr.Controllers.School.Students.Withdrawal;
 [Route("api/[controller]")]
 public class StudentWithdrawalController(IStudentWithdrawalService service) : ControllerBase
 {
+    [HttpGet("PreviewReturn")]
+    public Task<ApiResponseModel<StudentReturnPreview>> PreviewReturn(int enrollmentId, int? stageId, CancellationToken ct)
+        => service.PreviewReturn(enrollmentId, stageId, ct);
+
+    [HttpPost("ConfirmReturn")]
+    public Task<ApiResponseModel<string>> ConfirmReturn(StudentReturnRequest request, CancellationToken ct)
+        => service.ConfirmReturn(request, ct);
+
     [HttpGet("Preview")]
     public Task<ApiResponseModel<StudentWithdrawalDto>> Preview(int enrollmentId, decimal months, CancellationToken ct)
         => service.Preview(enrollmentId, months, ct);
