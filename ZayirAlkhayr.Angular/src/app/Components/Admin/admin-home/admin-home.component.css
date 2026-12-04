@@ -275,6 +275,11 @@
   --card-tint: #eaf7f5;
 }
 
+.system-card--violet {
+  --card-accent: #6d4aa2;
+  --card-tint: #f3eef9;
+}
+
 .system-card--gold {
   --card-accent: var(--admin-gold);
   --card-tint: #fbf4e6;

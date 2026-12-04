@@ -10,7 +10,7 @@ interface AdminModuleCard {
   route: string;
   pageKey: string;
   icon: string;
-  tone: 'navy' | 'teal' | 'gold';
+  tone: 'navy' | 'teal' | 'gold' | 'violet';
   actionLabel: string;
 }
 
@@ -54,7 +54,7 @@ export class AdminHomeComponent implements OnInit, OnDestroy {
       route: '/admin/accounting',
       pageKey: 'Accounting',
       icon: 'fa-solid fa-calculator',
-      tone: 'teal',
+      tone: 'violet',
       actionLabel: 'دخول إدارة الحسابات'
     },
     {
