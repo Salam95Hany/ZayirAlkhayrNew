@@ -4410,7 +4410,8 @@ app-general-tasks) .w-30 {
 /* Shared dashboard grid */
 
 :is(app-admin-home .systems-grid,
-app-school-home .workspace-grid) {
+app-school-home .workspace-grid,
+.accounting-workspace-grid) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;

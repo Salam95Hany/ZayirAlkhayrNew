@@ -13,11 +13,14 @@
   @if (canViewLedger) { <app-accounting-dashboard></app-accounting-dashboard> }
   <section class="workspaces-section" aria-labelledby="accounts-pages">
     <div class="section-heading"><h2 id="accounts-pages">أقسام إدارة الحسابات</h2></div>
-    <div class="workspace-grid">
+    <div class="workspace-grid accounting-workspace-grid">
       @for (page of pages; track page.pageKey) {
         <a class="workspace-card" [class.workspace-card--teal]="page.pageKey === 'Accounting_Revenues'"
+          [class.workspace-card--violet]="page.pageKey === 'Accounting_Ledger'"
           [class.workspace-card--amber]="page.pageKey === 'Accounting_Expenses'" [routerLink]="page.route">
-          <span class="workspace-card__icon"><i [class]="page.icon" aria-hidden="true"></i></span>
+          <div class="workspace-card__header">
+            <span class="workspace-card__icon"><i [class]="page.icon" aria-hidden="true"></i></span>
+          </div>
           <div class="workspace-card__content"><h3>{{ page.displayName }}</h3><p>{{ page.description }}</p></div>
           <div class="workspace-card__footer"><span>فتح القسم</span><span class="workspace-card__arrow"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></span></div>
         </a>
